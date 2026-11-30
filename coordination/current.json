@@ -7,21 +7,21 @@
   "integration_branch": "develop",
   "feature_branch": "feat/zen-source-consolidation-20261130",
   "starting_commit": "a48118e525ba3e3428ce22896a70ff9a21e9f3a9",
-  "phase": "awaiting-independent-integration-review",
-  "remote_protection": "unverified",
+  "phase": "local-install-verified",
+  "remote_protection": "not configured on GitHub; repository Settings sign-in pending",
   "installed_release": {
-    "version": "3.0.18",
+    "version": "3.0.19",
     "channel": "local-macOS",
-    "web_files_matched": 29,
-    "native_binary_sha256": "13e34805bbba7062286a639df788cab93fd1970213fb97e1590c80769ff8f334",
+    "runtime_source_commit": "db696e5788301850583357f1c30bf34769c55e8a",
+    "native_binary_sha256": "f40750293f4ed879a375c5fedac85b1ddbd1f897dc2c6cc566dc8c00a269fd78",
     "native_architectures": [
       "arm64",
       "x86_64"
     ],
-    "native_sections_matched": {
-      "arm64": 32,
-      "x86_64": 29
-    }
+    "web_files_matched": 29,
+    "local_health": "verified",
+    "records_and_attachments": "byte-identical on install and relaunch",
+    "rollback_version": "3.0.18"
   },
   "distribution_release": "v3.0.3",
   "private_archive_id": "archive-20261130-zen",
@@ -29,6 +29,9 @@
   "validation": {
     "standalone_browser_suites_passed": 4,
     "isolated_native_browser_suites_passed": 1,
-    "installed_signature": "verified"
+    "installed_signature": "verified",
+    "hub_results_routing": "offline Swift and live login shell in isolated WebKit",
+    "owner_zen_page_and_view": "verified with existing TLS identity",
+    "independent_review": "passed"
   }
 }
