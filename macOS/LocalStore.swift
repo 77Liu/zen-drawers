@@ -1,4 +1,5 @@
 import Foundation
+import Darwin
 
 final class LocalStore {
     let root: URL
@@ -30,47 +31,76 @@ final class LocalStore {
         try data.write(to: url, options: .atomic)
         try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
     }
-    func snapshot() -> [String: Any] {
+    // Coordinate state.json replacements with the independent file sync agent.
+    private func withState<T>(_ operation: () throws -> T) throws -> T {
         lock.lock(); defer { lock.unlock() }
+        let fd = open(root.appendingPathComponent("state.lock").path, O_CREAT | O_RDWR, 0o600)
+        guard fd >= 0 else { throw POSIXError(.EIO) }
+        defer { close(fd) }
+        guard flock(fd, LOCK_EX) == 0 else { throw POSIXError(.EIO) }
+        defer { flock(fd, LOCK_UN) }
+        let current = try JSONDecoder().decode([String:String].self, from: Data(contentsOf: stateURL))
+        if current != values { values = current; revision += 1 }
+        return try operation()
+    }
+    func snapshot() throws -> [String: Any] { try withState { snapshotValue() } }
+    private func snapshotValue() -> [String: Any] {
         return ["kind":"zen-disk-store", "storage":values, "revision":revision, "token":token, "migrationPending":FileManager.default.fileExists(atPath: root.appendingPathComponent("migration-pending").path)]
     }
-    func set(key: String, value: String?) throws -> [String:Any] {
-        lock.lock(); defer { lock.unlock() }
-        guard key.hasPrefix("zen-") else { throw StoreError.invalid }
-        var next = values
-        next[key] = value
-        try write(next, to: stateURL); values = next; revision += 1
-        return ["revision":revision]
+    func set(key: String, value: String?, previous: String? = nil, checkPrevious: Bool = false) throws -> [String:Any] {
+        return try withState {
+            guard key.hasPrefix("zen-") else { throw StoreError.invalid }
+            if checkPrevious && values[key] != previous { throw StoreError.conflict }
+            var next = values
+            next[key] = value
+            try write(next, to: stateURL); values = next; revision += 1
+            return ["revision":revision]
+        }
     }
     func clear() throws -> [String:Any] {
-        lock.lock(); defer { lock.unlock() }
-        try backup(); try write([String:String](), to: stateURL); values = [:]; revision += 1
-        return ["revision":revision]
+        return try withState {
+            try backupValue(); try write([String:String](), to: stateURL); values = [:]; revision += 1
+            return ["revision":revision]
+        }
     }
     func bootstrap(_ incoming: [String:String]) throws -> [String:Any] {
-        lock.lock(); defer { lock.unlock() }
-        if values.isEmpty {
-            let clean = incoming.filter { $0.key.hasPrefix("zen-") }
-            try write(clean, to: root.appendingPathComponent("backups/browser-migration-\(Int(Date().timeIntervalSince1970)).json"))
-            try Data().write(to: root.appendingPathComponent("migration-pending"))
-            try write(clean, to: stateURL); values = clean; revision += 1
+        return try withState {
+            if values.isEmpty {
+                let clean = incoming.filter { $0.key.hasPrefix("zen-") }
+                try write(clean, to: root.appendingPathComponent("backups/browser-migration-\(Int(Date().timeIntervalSince1970)).json"))
+                try Data().write(to: root.appendingPathComponent("migration-pending"))
+                try write(clean, to: stateURL); values = clean; revision += 1
+            }
+            return snapshotValue()
         }
-        return snapshot()
     }
     func completeMigration() throws { lock.lock(); defer { lock.unlock() }; let url = root.appendingPathComponent("migration-pending"); if FileManager.default.fileExists(atPath:url.path) { try FileManager.default.removeItem(at:url) } }
-    func backup() throws { lock.lock(); defer { lock.unlock() }; try write(values, to: root.appendingPathComponent("backups/state-\(Int(Date().timeIntervalSince1970)).json")) }
+    func backup() throws { try withState { try backupValue() } }
+    private func backupValue() throws { try write(values, to: root.appendingPathComponent("backups/state-\(Int(Date().timeIntervalSince1970)).json")) }
     private func fileURL(_ id: String) throws -> URL {
         guard !id.isEmpty, id.count <= 180, id.unicodeScalars.allSatisfy({ CharacterSet.alphanumerics.contains($0) || $0 == "-" || $0 == "_" || $0 == "." }), id != ".", id != ".." else { throw StoreError.invalid }
         return root.appendingPathComponent("files").appendingPathComponent(id)
     }
-    func putFile(_ id: String, data: Data, mime: String) throws {
-        lock.lock(); defer { lock.unlock() }
-        let url = try fileURL(id)
-        try data.write(to: url, options: .atomic)
-        try FileManager.default.setAttributes([.posixPermissions:0o600], ofItemAtPath:url.path)
-        var next = files; next[id] = mime
-        try write(next, to: root.appendingPathComponent("files.json")); files = next
+    private func refreshFiles() throws {
+        let index = root.appendingPathComponent("files.json")
+        files = FileManager.default.fileExists(atPath: index.path)
+            ? try JSONDecoder().decode([String:String].self, from: Data(contentsOf: index)) : [:]
     }
-    func file(_ id: String) throws -> (Data,String) { lock.lock(); defer { lock.unlock() }; return (try Data(contentsOf:fileURL(id)), files[id] ?? "application/octet-stream") }
-    enum StoreError: Error { case invalid }
+    func putFile(_ id: String, data: Data, mime: String) throws {
+        try withState {
+            try refreshFiles()
+            let url = try fileURL(id)
+            try data.write(to: url, options: .atomic)
+            try FileManager.default.setAttributes([.posixPermissions:0o600], ofItemAtPath:url.path)
+            var next = files; next[id] = mime
+            try write(next, to: root.appendingPathComponent("files.json")); files = next
+        }
+    }
+    func file(_ id: String) throws -> (Data,String) {
+        try withState {
+            try refreshFiles()
+            return (try Data(contentsOf:fileURL(id)), files[id] ?? "application/octet-stream")
+        }
+    }
+    enum StoreError: Error { case invalid, conflict }
 }

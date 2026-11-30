@@ -12,19 +12,19 @@
 
 .qa-label-picks{display:flex;flex-wrap:wrap;gap:6px}
 .qa-chip{font-size:calc(10px * var(--font-scale,1));line-height:1.5;border:1px solid var(--line);padding:3px 8px;color:var(--muted);border-radius:2px;display:inline-flex;align-items:center;gap:5px;background:transparent}
-.qa-chip::before{content:'';width:4px;height:4px;border-radius:50%;background:var(--tag-color,var(--green));flex:none}
+.qa-chip::before{content:none}
 button.qa-chip[aria-pressed=true]{color:var(--text);background:var(--soft);border-color:var(--green)}
 .qa-side-heading{display:flex;justify-content:space-between;align-items:center;margin:23px 0 9px;font-size:calc(11px * var(--font-scale,1));color:var(--muted)}
 .qa-side-heading button{border:0;padding:2px 0;font-size:calc(10px * var(--font-scale,1))}
-#qa-filters{display:flex;flex-direction:column;gap:3px}
-.qa-filter{display:flex;justify-content:space-between;align-items:center;border:0;text-align:left;font-size:calc(12px * var(--font-scale,1));padding:8px 10px}
+#qa-filters{display:flex;flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:6px}
+.qa-filter{flex:none;max-width:100%;justify-content:flex-start;text-align:left;gap:6px;font-size:calc(10px * var(--font-scale,1));padding:4px 8px;overflow-wrap:anywhere}
 .qa-filter[aria-pressed=true]{background:var(--soft);color:var(--green)}
 .qa-filter span:last-child{font-size:calc(10px * var(--font-scale,1));color:var(--muted)}
 .qa-board{display:flex;flex-direction:column;min-height:0;min-width:0}
 
 
-.qa-controls{display:flex;align-items:center;gap:7px}
-.qa-controls input{width:150px}.qa-controls input,.qa-controls select{font-size:calc(11px * var(--font-scale,1));padding:6px 8px;background:transparent}
+
+
 
 
 
@@ -79,8 +79,8 @@ button.qa-chip[aria-pressed=true]{color:var(--text);background:var(--soft);borde
 .qa-markdown pre{padding:14px;background:var(--panel);overflow:auto;white-space:pre-wrap}.qa-markdown code{font-size:calc(12px * var(--font-scale,1));background:var(--panel);padding:2px 4px}.qa-markdown pre code{padding:0}
 .qa-markdown table{border-collapse:collapse;width:100%;font-size:calc(12px * var(--font-scale,1))}.qa-markdown td,.qa-markdown th{border:1px solid var(--line);padding:6px 9px}.qa-markdown hr{border:0;border-top:1px solid var(--line);margin:24px 0}
 .qa-icon{font-style:normal}.qa-icon-bold::before{content:'B';font-weight:700}.qa-icon-italic::before{content:'I';font-style:italic}.qa-icon-heading::before{content:'H'}.qa-icon-list::before{content:'≡'}.qa-icon-quote::before{content:'❞'}.qa-icon-link::before{content:'↗'}.qa-icon-image::before{content:'▧'}.qa-icon-undo::before{content:'↶'}
-@media(max-width:1100px){.brand-tabs{gap:10px}.brand-tabs h1{font-size:calc(23px * var(--font-scale,1))}.qa-controls{flex-wrap:wrap}}
-@media(max-width:800px){.qa-controls{margin-top:10px}.qa-controls input{width:120px}.brand-tabs h1{font-size:calc(21px * var(--font-scale,1))}.qa-writing{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}.qa-preview-pane{display:block;border-top:1px solid var(--line);padding:12px 20px}.qa-edit-pane{border:0}}
+@media(max-width:1100px){.brand-tabs{gap:10px}.brand-tabs h1{font-size:calc(23px * var(--font-scale,1))}}
+@media(max-width:800px){.brand-tabs h1{font-size:calc(21px * var(--font-scale,1))}.qa-writing{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}.qa-preview-pane{display:block;border-top:1px solid var(--line);padding:12px 20px}.qa-edit-pane{border:0}}
 @media(max-width:600px){#qa-filters{flex-direction:row;flex-wrap:wrap}.qa-question{max-width:calc(100vw - 48px)}.brand-tabs h1{font-size:calc(25px * var(--font-scale,1))}:is(#qa-answer-dialog,#qa-detail-dialog,#task-record-dialog){max-width:calc(100vw - 18px)}:is(#qa-answer-dialog,#qa-detail-dialog,#task-record-dialog) .dialog-head{padding:16px}:is(#qa-answer-dialog,#qa-detail-dialog,#task-record-dialog) .dialog-foot{padding:12px 16px}.qa-writing{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}.qa-preview-pane{display:block;border-top:1px solid var(--line);padding:12px 20px}.qa-preview-pane .qa-pane-title{padding-bottom:10px}}
 /* Quiet subject navigation, aligned with the board's upper-right edge. */
 .topic-tabs{display:flex;align-items:center;justify-content:flex-end;gap:0;flex-shrink:0}
@@ -281,9 +281,8 @@ body.dark .topic-tabs button[aria-pressed=true],body.dark .topic-tabs button[ari
 #qa-detail{flex:1;min-height:0;height:0;max-height:none;padding:2px 10px 7px;border:0;background:transparent;font-size:calc(12px * var(--font-scale,1));line-height:1.8;resize:none}
 .qa-capture-fields:focus-within{background:var(--white);border-bottom-color:var(--green)}
 .qa-filter-panel{border-top:1px solid var(--line);padding-top:20px}
-.qa-sidebar .qa-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px}
-.qa-sidebar .qa-controls input{width:100%;grid-column:1/-1}
-.qa-controls select{min-width:0;width:100%}
+
+
 .qa-group-heading h3{margin:0;font-weight:var(--focus-weight,400)}
 .qa-question.answered .qa-question-title{color:var(--muted)}
 .qa-question:focus-visible{outline:2px solid var(--green);outline-offset:2px}
@@ -291,7 +290,40 @@ body.dark .topic-tabs button[aria-pressed=true],body.dark .topic-tabs button[ari
 .editor-state{height:34px;display:flex;align-items:center;font-size:calc(12px * var(--font-scale,1));color:var(--muted)}
 .qa-filter[aria-pressed=true] span:last-child{color:inherit;opacity:.8}
 @media(max-height:760px) and (min-width:601px){.qa-capture-fields{height:100px}.qa-filter-panel{padding-top:20px}}
-@media(max-width:600px){.qa-capture-fields{height:110px}.qa-filter-panel{padding-top:14px}.qa-sidebar{overflow:visible}#qa-list{overflow:visible}.qa-controls input{width:100%}}
+@media(max-width:600px){.qa-capture-fields{height:110px}.qa-filter-panel{padding-top:14px}.qa-sidebar{overflow:visible}#qa-list{overflow:visible}}
 /* QA toolbar controls participate in the same flex row as drawer controls. */
 .qa-tools{display:contents}
 @media(max-width:800px){.toolbar{display:grid;grid-template-columns:repeat(4,max-content);grid-auto-rows:calc(32px * var(--font-scale,1));gap:0 2px;max-width:100%;justify-content:start}}
+
+/* Group height follows its questions; headings remain beside the first row. */
+#qa-list{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start}
+.qa-group{flex:none;align-items:start;overflow:visible}
+.qa-group .zone-content{height:auto}
+
+#qa-tag-rows input[type=text]{border-left:3px solid var(--tag-color);background:color-mix(in srgb,var(--tag-color) 7%,var(--white))}
+
+/* Spend sidebar space on writing; each capture field caps at 15 visual lines. */
+.candidate{overflow:auto}
+.candidate-head{padding-bottom:12px}
+.capture{padding-bottom:12px}
+.capture-bottom{margin-top:8px}
+.task-capture-labels{margin:6px 0}
+.qa-filter-panel{padding-top:12px}
+.qa-side-heading{margin-top:0}
+.qa-capture-fields{height:auto;flex:none}
+.qa-capture-fields .qa-detail-field{flex:none}
+:is(#capture-text,#qa-title,#qa-detail){display:block;flex:none;width:100%;height:auto;min-height:0;max-height:none;padding:10px;border-radius:0;font-size:calc(13px * var(--font-scale,1));line-height:1.85;resize:none;overflow-y:hidden}
+#qa-title{padding:8px 10px;background:transparent}
+.qa-capture-fields .qa-detail-tools{padding:3px 10px}
+.candidate-zone .empty{padding:8px 0;text-align:left;font-family:var(--ui-font,sans-serif);font-size:calc(11px * var(--font-scale,1));letter-spacing:0;line-height:1.7;opacity:.6}
+.candidate-zone .empty::before{display:none}
+/* Identical toolbar cells stay put across notebooks and disabled action states. */
+.toolbar{display:grid;grid-template-columns:30px 30px max-content max-content max-content;gap:4px;flex-wrap:nowrap;justify-content:end;max-width:none}
+.toolbar :is(#undo,#redo){width:30px;padding:5px 0;font-size:17px;line-height:20px}
+.toolbar #completed{margin:0;border-right:0;border-radius:2px;padding:5px 10px}
+.toolbar button{white-space:nowrap}
+.settings-backup{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.settings-backup h3{font-size:13px;font-weight:400;margin:0 0 8px}
+.settings-backup-actions{display:flex;align-items:center;gap:8px;margin-top:10px}
+@media(max-width:600px){.toolbar{gap:1px;grid-template-columns:26px 26px max-content max-content max-content}.toolbar :is(#undo,#redo){width:26px}.toolbar #completed{padding-left:6px;padding-right:6px}}
+.appearance-settings #theme{font-size:calc(11px * var(--font-scale,1));line-height:1.5;margin:12px 0 0;padding:5px 10px}
