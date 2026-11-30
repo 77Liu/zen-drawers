@@ -65,7 +65,7 @@ final class LocalServer {
             if headers["sec-fetch-site"] == "cross-site" { json(connection,[:],403); return }
             if method != "GET" && headers["x-zen-token"] != store.token { json(connection,[:],403); return }
             do {
-                if path == "/api/state" && method == "GET" { json(connection,store.snapshot()); return }
+                if path == "/api/state" && method == "GET" { json(connection,try store.snapshot()); return }
                 if path.hasPrefix("/api/files/") {
                     let id=String(path.dropFirst("/api/files/".count))
                     if method == "GET" { let (data,mime)=try store.file(id); reply(connection,200,data,mime); return }
@@ -79,12 +79,13 @@ final class LocalServer {
                         self.reply(connection,200,data,mime)
                     }.resume(); return
                 }
-                if path == "/api/item",method == "POST",let key=object["key"] as? String { json(connection,try store.set(key:key,value:object["value"] as? String)); return }
+                if path == "/api/item",method == "POST",let key=object["key"] as? String { json(connection,try store.set(key:key,value:object["value"] as? String,previous:object["previous"] as? String,checkPrevious:object.keys.contains("previous"))); return }
                 if path == "/api/clear",method == "POST" { json(connection,try store.clear()); return }
                 if path == "/api/bootstrap",method == "POST",let incoming=object["storage"] as? [String:String] { json(connection,try store.bootstrap(incoming)); return }
                 if path == "/api/migration-complete",method == "POST" { try store.completeMigration(); json(connection,["ok":true]); return }
                 json(connection,[:],404)
-            } catch { json(connection,["error":error.localizedDescription],500) }
+            } catch LocalStore.StoreError.conflict { json(connection,["error":"另一窗口已更新记录"],409) }
+              catch { json(connection,["error":error.localizedDescription],500) }
             return
         }
         if path == "/health" { json(connection,["app":"zen-drawers", "runtime":"native", "ok":true]); return }

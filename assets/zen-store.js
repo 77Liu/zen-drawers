@@ -7,6 +7,7 @@
   if(body!==undefined){xhr.setRequestHeader('Content-Type','application/json');if(token)xhr.setRequestHeader('X-Zen-Token',token)}
   xhr.send(body===undefined?null:JSON.stringify(body));
   if(xhr.status===403&&body!==undefined&&retry){const latest=request('/api/state',undefined,'GET',false);if(latest.token&&latest.token!==token){token=latest.token;return request(path,body,method,false)}}
+  if(xhr.status===409)throw Error('另一窗口已更新记录，请导出当前正文后重新打开');
   if(xhr.status<200||xhr.status>=300)throw Error('本机数据未能保存（'+xhr.status+'）');
   return xhr.responseText?JSON.parse(xhr.responseText):{};
  }
@@ -17,7 +18,9 @@
  const source={};for(let i=0;i<original.length;i++){const key=original.key(i);if(key.startsWith('zen-'))source[key]=original.getItem(key)}
  const needsMigration=!Object.keys(cache).length&&Object.keys(source).some(k=>['zen-drawers-v1','zen-qa-v1'].includes(k));
  if(needsMigration){const result=request('/api/bootstrap',{storage:source});cache=result.storage;revision=result.revision}
- const storage={get length(){return Object.keys(cache).length},key(i){return Object.keys(cache)[i]??null},getItem(k){return Object.hasOwn(cache,String(k))?cache[String(k)]:null},setItem(k,v){k=String(k);v=String(v);const result=request('/api/item',{key:k,value:v});cache[k]=v;revision=result.revision},removeItem(k){k=String(k);const result=request('/api/item',{key:k,value:null});delete cache[k];revision=result.revision},clear(){const result=request('/api/clear',{});cache={};revision=result.revision}};
+ // A skipped revision may contain file-agent edits to another key. Force the next poll to reload.
+ function savedRevision(next){return next===revision+1?next:-next}
+ const storage={get length(){return Object.keys(cache).length},key(i){return Object.keys(cache)[i]??null},getItem(k){return Object.hasOwn(cache,String(k))?cache[String(k)]:null},setItem(k,v){k=String(k);v=String(v);const result=request('/api/item',{key:k,value:v,previous:cache[k]??null});cache[k]=v;revision=savedRevision(result.revision)},removeItem(k){k=String(k);const result=request('/api/item',{key:k,value:null,previous:cache[k]??null});delete cache[k];revision=savedRevision(result.revision)},clear(){const result=request('/api/clear',{});cache={};revision=result.revision}};
  Object.defineProperty(window,'localStorage',{value:storage,configurable:true});
  async function writeFiles(entries){for(const [id,blob] of entries){const response=await fetch('/api/files/'+encodeURIComponent(id),{method:'PUT',headers:{'X-Zen-Token':token,'Content-Type':blob.type||'application/octet-stream'},body:blob});if(!response.ok)throw Error('附件未能保存：'+response.status)}}
  window.ZenFiles={async importImage(url){const response=await fetch("/api/import-image",{method:"POST",headers:{"Content-Type":"application/json","X-Zen-Token":token},body:JSON.stringify({url})});if(!response.ok)throw Error("网络图片下载失败，请检查链接");return response.blob()},store:writeFiles,async read(id){const response=await fetch('/api/files/'+encodeURIComponent(id));if(!response.ok)throw Error('附件不存在，请从完整备份恢复');return response.blob()}};

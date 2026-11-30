@@ -282,7 +282,7 @@ dialog::backdrop {background:var(--overlay);backdrop-filter:blur(5px)}
 <header>
  <div class="brand"><svg aria-hidden="true" viewBox="0 -960 960 960"><path d="M342-160h276l40-160H302l40 160Zm0 80q-28 0-49-17t-28-44l-45-179h520l-45 179q-7 27-28 44t-49 17H342ZM200-400h560v-80H200v80Zm280-240q0-100 70-170t170-70q0 90-57 156t-143 80v84h320v160q0 33-23.5 56.5T760-320H200q-33 0-56.5-23.5T120-400v-160h320v-84q-86-14-143-80t-57-156q100 0 170 70t70 170Z"/></svg><div><h1>Zen 抽屉</h1><p class="subtitle">先安放，再从容安排。</p></div></div>
  <nav class="toolbar" aria-label="工具栏">
- <button id="undo" disabled title="撤销（⌘ / Ctrl + Z）" aria-label="撤销">↶</button><button id="settings">自定义抽屉</button><button id="completed">已完成 <span id="done-count">0</span></button><button id="export">导出</button><button id="import">导入</button><button id="theme" title="切换深浅色" aria-label="切换深浅色">◐</button>
+ <button id="undo" disabled title="撤销（⌘ / Ctrl + Z）" aria-label="撤销">↶</button><button id="redo" disabled title="重做（⌘ / Ctrl + Shift + Z）" aria-label="重做">↷</button><button id="settings">自定义抽屉</button><button id="completed">历史记录</button><button id="export">导出</button><button id="import">导入</button><button id="theme" title="切换深浅色" aria-label="切换深浅色">◐</button>
  </nav>
 </header>
 <div id="storage-warning" role="alert"></div>
@@ -302,20 +302,26 @@ dialog::backdrop {background:var(--overlay);backdrop-filter:blur(5px)}
 <footer><span>本机保存 · 同一浏览器打开 · 定期导出备份</span><span><a href="https://github.com/f3d0rov/planning-zen" target="_blank" rel="noopener">Planning Zen</a> · MIT</span></footer>
 </div>
 <dialog class="task-editor" id="task-dialog" aria-labelledby="task-dialog-title"><form id="task-form"><div class="dialog-head"><h2 id="task-dialog-title">编辑需求</h2><button type="button" class="close" data-close aria-label="关闭">×</button></div><div class="dialog-body"><label class="field"><span>需求内容</span><textarea class="editor-title" id="task-text" rows="1" required></textarea></label><div class="task-metadata"><label class="field"><span>课题</span><select id="task-topic"><option value="work">工作</option><option value="study">学习</option><option value="life">生活</option></select></label><label class="field"><span>放入抽屉</span><select id="task-zone"></select></label></div><label class="field task-notes-field"><span>记录</span><textarea class="editor-notes" id="task-notes" rows="4" placeholder="记下进展、想法或下一步…"></textarea></label><section class="attachment-section" aria-label="附件与链接"><div class="attachment-heading"><span>附件与链接</span><button type="button" id="choose-files">＋ 添加文件</button></div><input type="file" id="task-files" multiple hidden><div id="task-attachments" tabindex="-1"></div><div class="link-entry"><input id="link-name" aria-label="链接名称" placeholder="链接名称（可选）"><input id="link-url" aria-label="链接地址" placeholder="https://…" inputmode="url"><button type="button" id="add-link">添加链接</button></div><p id="attachment-error" class="error" role="alert"></p><p class="tiny muted attachment-hint">文件保存在当前浏览器，随导出备份一同保存。需求文字中的网址也可以直接点击。</p></section></div><div class="dialog-foot"><button type="button" class="danger" id="delete-task">删除</button><button type="button" id="finish-task">✓ 完成</button><span class="spacer"></span><button type="button" data-close>取消</button><button type="submit" class="primary">保存</button></div></form></dialog>
-<dialog id="settings-dialog" aria-labelledby="settings-title"><form id="settings-form"><div class="dialog-head"><h2 id="settings-title">自定义抽屉</h2><button type="button" class="close" data-close aria-label="关闭">×</button></div><div class="dialog-body"><p class="muted tiny">改名字、颜色和顺序，让抽屉适合你的工作方式。</p><div id="drawer-editor"></div><button type="button" id="add-drawer">＋ 添加抽屉</button><p class="muted tiny" style="margin-top:13px">移除抽屉后，其中的需求会回到「候选 · 未分配」。</p><p id="settings-error" class="error" role="alert"></p></div><div class="dialog-foot"><button type="button" data-close>取消</button><button type="submit" class="primary">保存设置</button></div></form></dialog>
-<dialog id="completed-dialog" aria-labelledby="completed-title"><div class="dialog-head"><h2 id="completed-title">已完成</h2><button type="button" class="close" data-close aria-label="关闭">×</button></div><div class="dialog-body" id="completed-list"></div><div class="dialog-foot"><span class="muted tiny" style="margin-right:auto">恢复后会回到未分配候选。</span><button data-close>关闭</button></div></dialog>
+<dialog id="settings-dialog" aria-labelledby="settings-title"><form id="settings-form"><div class="dialog-head"><h2 id="settings-title">自定义抽屉</h2><button type="button" class="close" data-close aria-label="关闭">×</button></div><div class="dialog-body"><section id="drawer-settings"><p class="muted tiny">改名字、颜色和顺序，让抽屉适合你的工作方式。</p><div id="drawer-editor"></div><button type="button" id="add-drawer">＋ 添加抽屉</button><p class="muted tiny" style="margin-top:13px">移除抽屉后，其中的需求会回到「候选 · 未分配」。</p><p id="settings-error" class="error" role="alert"></p></section></div><div class="dialog-foot"><button type="button" data-close>取消</button><button type="submit" class="primary">保存设置</button></div></form></dialog>
+<dialog id="completed-dialog" aria-labelledby="completed-title"><div class="dialog-head"><h2 id="completed-title">历史记录</h2><button type="button" class="close" data-close aria-label="关闭">×</button></div><div id="drawer-history-controls"></div><div class="dialog-body" id="completed-list"></div><div class="dialog-foot"><span class="muted tiny" style="margin-right:auto">恢复后会回到未分配候选。</span><button data-close>关闭</button></div></dialog>
 <dialog id="import-dialog" aria-labelledby="import-title"><div class="dialog-head"><h2 id="import-title">导入备份</h2><button type="button" class="close" data-close aria-label="关闭">×</button></div><div class="dialog-body"><p>导入会替换全部课题的抽屉和需求，可以通过「撤销」恢复。</p><p id="import-summary" class="import-summary muted"></p></div><div class="dialog-foot"><button data-close>取消</button><button class="primary" id="confirm-import">导入并替换</button></div></dialog>
 <input type="file" id="import-file" accept=".json,application/json" hidden>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="assets/vendor/easymde.min.js"></script>
+<script src="assets/vendor/micromark.min.js"></script>
 <script src="assets/vendor/purify.min.js"></script>
 <script src="assets/zen-cards.js"></script>
 <script src="assets/zen-time.js"></script>
 <script src="assets/zen-markdown.js"></script>
+<script src="assets/zen-record-model.js"></script>
+<script src="assets/zen-record-editor.js"></script>
 <script src="assets/zen-task-record.js"></script>
 <script src="assets/zen-qa.js"></script>
 <script src="assets/zen-task-tags.js"></script>
 <script src="assets/zen-appearance.js"></script>
+<script src="assets/zen-input-size.js"></script>
+<script src="assets/zen-toolbar.js"></script>
+<link rel="stylesheet" href="assets/zen-record-editor.css">
 <script>
 'use strict';
 (async()=>{
@@ -348,7 +354,7 @@ const oldPalette=['#bc715e','#c99b53','#8eab67','#79a59a','#a3a5a0'];
 function drawerColor(d,index){return oldPalette.includes(d.color.toLowerCase())||zenPalette.includes(d.color.toLowerCase())?zenPalette[Math.min(index,4)]:d.color}
 const completing=new Set();
 let expandedTask=null;
-let state=fresh(),history=[],dragId=null,dropBefore=null,editingId=null,drawerDraft=[],importDraft=null,toastTimer;
+let state=fresh(),history=[],redoHistory=[],dragId=null,dropBefore=null,editingId=null,drawerDraft=[],importDraft=null,toastTimer;
 function notice(msg){$('#toast').textContent=msg;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),2800)}
 function storageError(){const el=$('#storage-warning');el.style.display='block';el.textContent='浏览器未能保存数据；当前仍可使用，请点击「导出」保留你的需求。';$('#save-status').textContent='尚未保存，请导出备份'}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));$('#save-status').textContent='已在本机保存';$('#storage-warning').style.display='none'}catch(e){storageError()}}
@@ -406,15 +412,16 @@ function validate(raw){
  return{version:1,drawers,tags,tasks:raw.tasks.map(t=>check(t,false)),done:raw.done.map(t=>check(t,true)),theme:raw.theme==='dark'?'dark':'light'};
 }
 try{const saved=localStorage.getItem(KEY);if(saved)state=validate(JSON.parse(saved));$('#capture-text').value=localStorage.getItem(captureDraftKey())||''}catch(e){$('#storage-warning').style.display='block';$('#storage-warning').textContent='本地数据暂时无法读取。请保留已有备份；你可以导入备份，或继续创建需求。';$('#save-status').textContent='本地数据未能读取'}
-function change(fn,message,update=render){history.push(copy(state));if(history.length>50)history.shift();fn();save();update();if(message)notice(message)}
+function change(fn,message,update=render){history.push(copy(state));redoHistory=[];if(history.length>50)history.shift();fn();save();update();if(message)notice(message)}
 function make(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
 const taskTags=window.initZenTaskTags({$,make,uid,copy,getState:()=>state,change,openTask});
 function card(task){
  const el=make('div','task has-delete');el.draggable=true;el.tabIndex=0;el.dataset.id=task.id;el.setAttribute('aria-label',task.text+'，双击或按回车编辑');
  if(completing.has(task.id))el.classList.add('completing');
  if(task.urgent)el.classList.add('is-urgent');
- const title=make('span','task-text');ZenCards.title(title,task.text,appendLinkedText);el.append(make('span','grip','⠿'),title);el.querySelector('.grip').setAttribute('aria-hidden','true');
- if(task.attachments?.length){const attachment=make('button','task-attachment');attachment.type='button';attachment.draggable=false;attachment.title='附件与链接（'+task.attachments.length+'）';attachment.setAttribute('aria-label','查看附件：'+task.text);attachment.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 12 6-6a3 3 0 0 1 4 4l-8 8a5 5 0 0 1-7-7l9-9a2 2 0 0 1 6 6l-9 9a1.5 1.5 0 0 1-2-2l8-8"/></svg>';attachment.append(make('span',null,String(task.attachments.length)));attachment.addEventListener('dblclick',e=>e.stopPropagation());attachment.addEventListener('click',e=>{e.stopPropagation();openTask(task.id);$('#task-attachments').focus()});el.append(attachment)}
+ const title=make('span','task-text');ZenCards.title(title,task.text,appendLinkedText);el.append(make('span','grip','⠿'),title);title.addEventListener('click',e=>{if(!e.target.closest('a'))openTask(task.id)});el.querySelector('.grip').setAttribute('aria-hidden','true');
+ if(task.notes?.trim())el.append(ZenCards.record(task.text,()=>{openTask(task.id);ZenRecordEditor.focus()}));
+ if(task.attachments?.length){const attachment=make('button','task-attachment');attachment.type='button';attachment.draggable=false;attachment.title='附件与链接（'+task.attachments.length+'）';attachment.setAttribute('aria-label','查看附件：'+task.text);attachment.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 12 6-6a3 3 0 0 1 4 4l-8 8a5 5 0 0 1-7-7l9-9a2 2 0 0 1 6 6l-9 9a1.5 1.5 0 0 1-2-2l8-8"/></svg>';attachment.append(make('span',null,String(task.attachments.length)));attachment.addEventListener('dblclick',e=>e.stopPropagation());attachment.addEventListener('click',e=>{e.stopPropagation();openTask(task.id)});el.append(attachment)}
  if(topic==='all'&&normalizeTopic(task.topic)!=='work')el.append(make('span','topic-badge',topicNames[normalizeTopic(task.topic)]));
  const labels=taskTags.badges(task);if(labels)el.append(labels);
  const urgent=make('button','task-urgent');urgent.type='button';urgent.draggable=false;
@@ -429,9 +436,11 @@ function card(task){
  const remove=make('button','task-delete','×');remove.type='button';remove.draggable=false;remove.title='删除';remove.setAttribute('aria-label','删除：'+task.text);
  remove.addEventListener('pointerdown',e=>e.stopPropagation());remove.addEventListener('dblclick',e=>e.stopPropagation());remove.addEventListener('click',e=>{e.stopPropagation();deleteTask(task.id)});
  el.append(finish,remove);
- el.addEventListener('dblclick',()=>openTask(task.id));el.addEventListener('keydown',e=>{if(e.target===el&&e.key==='Enter'){e.preventDefault();openTask(task.id)}});return el
+ el.addEventListener('dblclick',e=>{if(!e.target.closest('button,a'))openTask(task.id)});el.addEventListener('keydown',e=>{if(e.target===el&&e.key==='Enter'){e.preventDefault();openTask(task.id)}});return el
 }
+// Finish initial row packing before measuring hover movement after a drop/render.
 function animateCardLayout(update){
+ ZenCards.layout();
  const cards=$$('.zone-content .task');
  const before=new Map(cards.map(el=>[el,{rect:el.getBoundingClientRect(),width:parseFloat(getComputedStyle(el,'::before').width)}]));
  cards.forEach(el=>el.getAnimations().forEach(a=>a.cancel()));
@@ -458,7 +467,7 @@ function toggleUrgent(id,el,button){
    el.classList.toggle('is-urgent',task.urgent);renderTaskTime(el,task);button.title=task.urgent?'取消加急':'加急';
    button.setAttribute('aria-label',(task.urgent?'取消加急：':'加急：')+task.text);button.setAttribute('aria-pressed',String(task.urgent));
   });
-  $('#undo').disabled=!history.length;
+  window.dispatchEvent(new Event('zen-history-change'));
  });
 }
 document.addEventListener('pointermove',e=>{
@@ -500,18 +509,17 @@ function render(){
  document.body.classList.toggle('dark',state.theme==='dark');$('#theme').setAttribute('aria-pressed',String(state.theme==='dark'));
  drawTopicTabs($('#drawer-topics'));$('#capture-topic-field').hidden=topic!=='all';$('#capture-topic').value=topics.defaultTopic();
  const visibleTasks=state.tasks.filter(topics.matches),visibleDone=state.done.filter(topics.matches);
- const inbox=visibleTasks.filter(t=>t.zone==='inbox');$('#inbox-count').textContent=inbox.length+' 项';$('#active-count').textContent='· '+visibleTasks.length+' 项待处理';$('#done-count').textContent=visibleDone.length;$('#undo').disabled=!history.length;
+ const inbox=visibleTasks.filter(t=>t.zone==='inbox');$('#inbox-count').textContent=inbox.length+' 项';$('#active-count').textContent='· '+visibleTasks.length+' 项待处理';window.dispatchEvent(new Event('zen-history-change'));
  fill($('#inbox'),inbox,'此刻留白，随时添入。');
  const board=$('#drawers');board.replaceChildren();board.style.setProperty('--drawer-count',state.drawers.length);
  state.drawers.forEach((d,index)=>{const tasks=visibleTasks.filter(t=>t.zone===d.id);const zone=make('section','drawer dropzone');zone.dataset.zone=d.id;zone.setAttribute('aria-label',d.name+' 抽屉');zone.style.setProperty('--drawer-color',drawerColor(d,index));const strength=state.drawers.length===1?1:1-index/(state.drawers.length-1);for(const [key,value] of Object.entries({'--priority-tint':(1+6*strength)+'%','--priority-label-tint':(5+21*strength)+'%','--priority-border':(14+48*strength)+'%','--priority-ink':(3+32*strength)+'%','--priority-stripe':(1+1.5*strength)+'px','--priority-font':(18+7*strength)+'px','--priority-weight':Math.round(400+200*strength),'--priority-count-opacity':.7+.3*strength}))zone.style.setProperty(key,value);const label=make('div','drawer-label');label.append(make('h2','drawer-name',d.name),make('span','drawer-count',tasks.length+' 项'));zone.append(label,make('div','zone-content'));fill(zone,tasks,'拖到这里');zone.addEventListener('dblclick',e=>{if(e.target.closest('.task'))return;openTask(null,d.id)});board.append(zone)});
 }
-function addCandidates(e){e.preventDefault();const text=$('#capture-text');const lines=text.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);if(!lines.length){text.focus();return}change(()=>lines.forEach(line=>state.tasks.push({id:uid(),text:line,zone:'inbox',topic:topics.defaultTopic(),tags:taskTags.capture()})),'已添加 '+lines.length+' 项候选');text.value='';try{localStorage.removeItem(captureDraftKey())}catch(e){}text.focus()}
+function addCandidates(e){e.preventDefault();const text=$('#capture-text');const lines=text.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);if(!lines.length){text.focus();return}change(()=>lines.forEach(line=>state.tasks.push({id:uid(),text:line,zone:'inbox',topic:topics.defaultTopic(),tags:taskTags.capture()})),'已添加 '+lines.length+' 项候选');text.value='';window.ZenInputSize?.refresh();try{localStorage.removeItem(captureDraftKey())}catch(e){}text.focus()}
 $('#capture').addEventListener('submit',addCandidates);
 $('#capture-text').addEventListener('input',()=>{try{localStorage.setItem(captureDraftKey(),$('#capture-text').value)}catch(e){storageError()}});
 $('#capture-text').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&(e.metaKey||e.ctrlKey))addCandidates(e)});
-function undo(){if(!history.length)return;state=history.pop();save();render();if($('#completed-dialog').open)renderCompleted();notice('已撤销')}
-$('#undo').addEventListener('click',undo);
-document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'&&!e.shiftKey&&!e.target.closest('textarea,input,[contenteditable]')&&!$('dialog[open]')&&location.hash!=='#qa'){e.preventDefault();undo()}});
+function undo(){if(!history.length)return;redoHistory.push(copy(state));state=history.pop();save();render();if($('#completed-dialog').open)renderCompleted();notice('已撤销')}
+function redo(){if(!redoHistory.length)return;history.push(copy(state));state=redoHistory.pop();save();render();if($('#completed-dialog').open)renderCompleted();notice('已重做')}
 $('#theme').addEventListener('click',()=>{state.theme=state.theme==='dark'?'light':'dark';save();render()});
 function resetDrag(){document.body.classList.remove('is-dragging');dragId=null;dropBefore=null;$$('.over,.before,.after,.dragging').forEach(el=>el.classList.remove('over','before','after','dragging'))}
 document.addEventListener('dragstart',e=>{const el=e.target.closest('.task');if(!el)return;if(e.target.closest('button,a')||completing.has(el.dataset.id)){e.preventDefault();return}dragId=el.dataset.id;document.body.classList.add('is-dragging');e.dataTransfer.setData('text/plain',dragId);e.dataTransfer.effectAllowed='move';requestAnimationFrame(()=>el.isConnected&&el.classList.add('dragging'))});
@@ -526,7 +534,17 @@ function moveTask(id,zone,before){change(()=>{const i=state.tasks.findIndex(t=>t
 function completeTask(id){change(()=>{const t=state.tasks.find(t=>t.id===id);if(!t)return;state.done.unshift({id:t.id,text:t.text,notes:t.notes||'',tags:copy(t.tags||[]),completedAt:new Date().toISOString(),topic:normalizeTopic(t.topic),urgent:!!t.urgent,urgentAt:ZenTime.normalize(t.urgentAt),attachments:copy(t.attachments||[])});state.tasks=state.tasks.filter(t=>t.id!==id)},'已完成，可在「已完成」中恢复')}
 function deleteTask(id){change(()=>{state.tasks=state.tasks.filter(t=>t.id!==id)},'已删除，可撤销')}
 function openTask(id,zone='inbox'){
- editingId=id;taskTags.begin(state.tasks.find(t=>t.id===id)?.tags||[]);$('#task-text').setCustomValidity('');const task=state.tasks.find(t=>t.id===id);attachmentDraft=copy(task?.attachments||[]);fileDraft=new Map();$('#link-name').value='';$('#link-url').value='';$('#attachment-error').textContent='';renderAttachmentDraft();$('#task-dialog-title').textContent=task?'编辑需求':'添加需求';$('#task-text').value=task?.text||'';$('#task-notes').value=task?.notes||'';$('#task-topic').value=task?normalizeTopic(task.topic):topics.defaultTopic();const select=$('#task-zone');select.replaceChildren();[['inbox','候选 · 未分配'],...state.drawers.map(d=>[d.id,d.name])].forEach(([id,name])=>{const op=make('option',null,name);op.value=id;select.append(op)});select.value=task?.zone||zone;$('#delete-task').hidden=!task;$('#finish-task').hidden=!task;$('#task-dialog').showModal();sizeTaskTitle();$('#task-text').focus()
+ const recordId=id||uid();
+ const find=()=>state.tasks.find(t=>t.id===recordId)||state.done.find(t=>t.id===recordId);
+ const current=find();let expected=JSON.stringify(current),firstSave=true;
+ const transaction=(fn)=>{const before=copy(state);try{fn();localStorage.setItem(KEY,JSON.stringify(state));if(firstSave){history.push(before);if(history.length>50)history.shift();firstSave=false}redoHistory=[];expected=JSON.stringify(find());render();if($('#completed-dialog').open)renderCompleted()}catch(error){state=before;throw error}};
+ ZenRecordEditor.open({key:'task:'+recordId,kind:'抽屉',uid,storeFiles,readFile,tags:copy(state.tags),zones:[{id:'inbox',name:'候选'},...state.drawers],
+  value:{title:current?.text||'',body:current?.notes||'',topic:current?normalizeTopic(current.topic):topics.defaultTopic(),tags:copy(current?.tags||[]),zone:current?.zone||zone,done:state.done.some(t=>t.id===recordId),attachments:copy(current?.attachments||[])},
+  save(next){if(JSON.stringify(find())!==expected)throw Error('这条需求已在其他窗口修改，请保留当前内容后重新打开');const previous=find();const wasDone=state.done.some(t=>t.id===recordId);if(wasDone!==next.done)firstSave=true;
+   transaction(()=>{const taskIndex=state.tasks.findIndex(t=>t.id===recordId),doneIndex=state.done.findIndex(t=>t.id===recordId);const task={...previous,id:recordId,text:next.title.trim(),notes:next.body,topic:normalizeTopic(next.topic),tags:next.tags.filter(id=>state.tags.some(t=>t.id===id)),attachments:copy(next.attachments)};state.tasks=state.tasks.filter(t=>t.id!==recordId);state.done=state.done.filter(t=>t.id!==recordId);if(next.done){task.completedAt=previous?.completedAt||new Date().toISOString();state.done.splice(doneIndex<0?0:doneIndex,0,task)}else{delete task.completedAt;task.zone=state.drawers.some(d=>d.id===next.zone)?next.zone:'inbox';state.tasks.splice(taskIndex<0?state.tasks.length:taskIndex,0,task)}});
+  },
+  remove:current?()=>{if(JSON.stringify(find())!==expected)throw Error('这条需求已在其他窗口修改，请重新打开');firstSave=true;transaction(()=>{state.tasks=state.tasks.filter(t=>t.id!==recordId);state.done=state.done.filter(t=>t.id!==recordId)});notice('已删除，可撤销')}:null
+ });
 }
 async function commitTask(finish=false){
  let notes=$('#task-notes').value;const text=$('#task-text').value.trim(),zone=$('#task-zone').value,taskTopic=$('#task-topic').value;
@@ -546,24 +564,28 @@ $('#delete-task').addEventListener('click',()=>{deleteTask(editingId);$('#task-d
 $('#finish-task').addEventListener('click',()=>commitTask(true));
 $$('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
 $$('dialog').forEach(d=>d.addEventListener('click',e=>{const r=d.getBoundingClientRect();if(e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))d.close()}));
-$('#settings').addEventListener('click',()=>{drawerDraft=copy(state.drawers).map((d,index)=>({...d,color:drawerColor(d,index)}));$('#settings-error').textContent='';renderDrawerEditor();$('#settings-dialog').showModal()});
+$('#settings').addEventListener('click',()=>{drawerDraft=copy(state.drawers).map((d,index)=>({...d,color:drawerColor(d,index)}));$('#drawer-settings').hidden=location.hash==='#qa';$('#settings-error').textContent='';renderDrawerEditor();$('#settings-dialog').showModal()});
 function renderDrawerEditor(){const list=$('#drawer-editor');list.replaceChildren();drawerDraft.forEach((d,i)=>{const row=make('div','drawer-edit-row'),color=make('input'),name=make('input');color.type='color';color.value=d.color;color.setAttribute('aria-label','抽屉颜色 '+(i+1));color.addEventListener('input',()=>d.color=color.value);name.type='text';name.value=d.name;name.required=true;name.placeholder='抽屉名称';name.setAttribute('aria-label','抽屉名称 '+(i+1));name.addEventListener('input',()=>d.name=name.value);row.append(color,name);[['↑','向上移动',-1],['↓','向下移动',1],['×','移除抽屉',0]].forEach(([text,label,dir])=>{const b=make('button',null,text);b.type='button';b.setAttribute('aria-label',label+' '+(i+1));b.disabled=dir===-1?i===0:dir===1?i===drawerDraft.length-1:drawerDraft.length===1;b.addEventListener('click',()=>{if(dir){[drawerDraft[i],drawerDraft[i+dir]]=[drawerDraft[i+dir],drawerDraft[i]]}else drawerDraft.splice(i,1);renderDrawerEditor()});row.append(b)});list.append(row)})}
 $('#add-drawer').addEventListener('click',()=>{drawerDraft.push({id:uid(),name:'新抽屉',color:'#8eab67'});renderDrawerEditor();const inputs=$$('#drawer-editor input[type=text]');inputs.at(-1).focus();inputs.at(-1).select()});
-$('#settings-form').addEventListener('submit',e=>{e.preventDefault();if(drawerDraft.some(d=>!d.name.trim())){$('#settings-error').textContent='请给每个抽屉填写名称。';return}change(()=>{state.drawers=drawerDraft.map(d=>({...d,name:d.name.trim()}));const ids=state.drawers.map(d=>d.id);state.tasks.forEach(t=>{if(t.zone!=='inbox'&&!ids.includes(t.zone))t.zone='inbox'})},'设置已保存');ZenAppearance.commit();$('#settings-dialog').close()});
+$('#settings-form').addEventListener('submit',e=>{e.preventDefault();if(location.hash==='#qa'){ZenAppearance.commit();$('#settings-dialog').close();return}if(drawerDraft.some(d=>!d.name.trim())){$('#settings-error').textContent='请给每个抽屉填写名称。';return}change(()=>{state.drawers=drawerDraft.map(d=>({...d,name:d.name.trim()}));const ids=state.drawers.map(d=>d.id);state.tasks.forEach(t=>{if(t.zone!=='inbox'&&!ids.includes(t.zone))t.zone='inbox'})},'设置已保存');ZenAppearance.commit();$('#settings-dialog').close()});
+$('#drawer-history-controls').outerHTML=ZenHistoryControls.markup('history','done','搜索需求与记录');
+['history-search','history-topic','history-status'].forEach(id=>$('#'+id).addEventListener(id==='history-search'?'input':'change',renderCompleted));
 function linkedCompletedTitle(text){const el=make('div','name');appendLinkedText(el,text);return el}
-function renderCompleted(){const list=$('#completed-list');list.replaceChildren();const completed=state.done.filter(topics.matches);if(!completed.length){list.append(make('p','muted','还没有已完成的需求。完成一件，再轻松一点。'));return}completed.forEach(t=>{const row=make('div','completed-row'),info=make('div','completed-info');info.append(linkedCompletedTitle(t.text),make('div','muted tiny',(topic==='all'?topicNames[normalizeTopic(t.topic)]+' · ':'')+new Date(t.completedAt).toLocaleString('zh-CN')));const labels=taskTags.badges(t);if(labels){labels.querySelectorAll('button').forEach(b=>{b.disabled=true});info.append(labels)}if(t.notes){const notes=make('div','completed-notes');notes.append(make('span','tiny muted','记录'),make('div','completed-notes-text qa-markdown'));taskRecord.preview(t.notes,notes.lastElementChild);info.append(notes)}if(t.attachments?.length)t.attachments.forEach(a=>info.append(attachmentRow(a,false)));const restore=make('button',null,'恢复');restore.addEventListener('click',()=>{change(()=>{state.done=state.done.filter(x=>x.id!==t.id);state.tasks.push({id:t.id,text:t.text,notes:t.notes||'',tags:copy(t.tags||[]),zone:'inbox',topic:normalizeTopic(t.topic),urgent:!!t.urgent,urgentAt:ZenTime.normalize(t.urgentAt),attachments:copy(t.attachments||[])})},'已恢复到候选区');renderCompleted()});row.append(info,restore);list.append(row)})}
-$('#completed').addEventListener('click',()=>{renderCompleted();$('#completed-dialog').showModal()});
-$('#export').addEventListener('click',async()=>{try{const backup=copy(state);for(const task of [...backup.tasks,...backup.done])for(const a of task.attachments||[])if(a.type==='file')a.data=await asDataURL(await readFile(a.id));const data=JSON.stringify(backup,null,2),url=URL.createObjectURL(new Blob([data],{type:'application/json'})),link=make('a');const now=new Date(),date=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');link.href=url;link.download='Zen抽屉-'+date+'.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);notice('已导出备份（含附件）')}catch(e){notice('导出失败：'+e.message)}});
-$('#import').addEventListener('click',()=>{$('#import-file').value='';$('#import-file').click()});
+function renderCompleted(){const list=$('#completed-list');list.replaceChildren();const needle=$('#history-search').value.trim().toLocaleLowerCase(),status=$('#history-status').value,scope=$('#history-topic').value;const completed=[...state.done.map(t=>({...t,historyDone:true})),...state.tasks.map(t=>({...t,historyDone:false}))].filter(t=>(scope==='all'||normalizeTopic(t.topic)===scope)&&(status==='all'||(status==='done'?t.historyDone:!t.historyDone))&&(!needle||(t.text+' '+(t.notes||'')).toLocaleLowerCase().includes(needle)));if(!completed.length){list.append(make('p','muted','暂无相应记录，可切换课题、完成状态或搜索词。'));return}completed.forEach(t=>{const row=make('div','completed-row'),info=make('div','completed-info');const editableTitle=linkedCompletedTitle(t.text);editableTitle.addEventListener('click',e=>{if(!e.target.closest('a')){$('#completed-dialog').close();openTask(t.id)}});info.append(editableTitle,make('div','muted tiny',topicNames[normalizeTopic(t.topic)]+' · '+(t.historyDone?'已完成 · '+new Date(t.completedAt).toLocaleString('zh-CN'):'未完成')));const labels=taskTags.badges(t);if(labels){labels.querySelectorAll('button').forEach(b=>{b.disabled=true});info.append(labels)}if(t.notes){const notes=make('div','completed-notes');notes.append(make('span','tiny muted','记录'),make('div','completed-notes-text qa-markdown'));taskRecord.preview(t.notes,notes.lastElementChild);info.append(notes)}if(t.attachments?.length)t.attachments.forEach(a=>info.append(attachmentRow(a,false)));const restore=make('button',null,t.historyDone?'恢复':'编辑');restore.addEventListener('click',()=>{if(!t.historyDone){$('#completed-dialog').close();openTask(t.id);return}change(()=>{state.done=state.done.filter(x=>x.id!==t.id);state.tasks.push({id:t.id,text:t.text,notes:t.notes||'',tags:copy(t.tags||[]),zone:'inbox',topic:normalizeTopic(t.topic),urgent:!!t.urgent,urgentAt:ZenTime.normalize(t.urgentAt),attachments:copy(t.attachments||[])})},'已恢复到候选区');renderCompleted()});row.append(info,restore);list.append(row)})}
+
+$('#export').addEventListener('click',async()=>{if(location.hash==='#qa'){await qaCommands.export();return}try{const backup=copy(state);for(const task of [...backup.tasks,...backup.done])for(const a of task.attachments||[])if(a.type==='file')a.data=await asDataURL(await readFile(a.id));const data=JSON.stringify(backup,null,2),url=URL.createObjectURL(new Blob([data],{type:'application/json'})),link=make('a');const now=new Date(),date=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');link.href=url;link.download='Zen抽屉-'+date+'.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);notice('已导出备份（含附件）')}catch(e){notice('导出失败：'+e.message)}});
+$('#import').addEventListener('click',()=>{if(location.hash==='#qa'){qaCommands.import();return}$('#import-file').value='';$('#import-file').click()});
 $('#import-file').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{importDraft=validate(JSON.parse(await file.text()));$('#import-summary').textContent=file.name+'\n'+importDraft.drawers.length+' 个抽屉 · '+importDraft.tasks.length+' 项待处理 · '+importDraft.done.length+' 项已完成';$('#import-dialog').showModal()}catch(err){notice('导入失败：'+(err instanceof SyntaxError?'文件不是有效 JSON':err.message))}});
 $('#confirm-import').addEventListener('click',async()=>{
  if(!importDraft)return;const button=$('#confirm-import');button.disabled=true;
  try{const entries=[];for(const t of [...importDraft.tasks,...importDraft.done])for(const a of t.attachments||[])if(a.type==='file'){if(!a.data)throw Error('备份缺少文件内容：'+a.name);const blob=dataBlob(a);if(blob.size!==a.size)throw Error('文件内容不完整：'+a.name);entries.push([a.id,blob]);delete a.data}await storeFiles(entries);change(()=>state=importDraft,'备份已导入');importDraft=null;$('#import-dialog').close()}catch(e){notice('导入失败：'+e.message);importDraft=null;$('#import-dialog').close()}finally{button.disabled=false}
 });
-window.addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;try{state=validate(JSON.parse(e.newValue));history=[];render();if($('#completed-dialog').open)renderCompleted();$('#save-status').textContent='已同步本机数据'}catch(error){notice('另一窗口的数据未能读取，请导出备份')}});
+window.addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;try{state=validate(JSON.parse(e.newValue));history=[];redoHistory=[];render();if($('#completed-dialog').open)renderCompleted();$('#save-status').textContent='已同步本机数据'}catch(error){notice('另一窗口的数据未能读取，请导出备份')}});
 render();
 const taskRecord=window.initZenTaskRecord({storeFiles,readFile,uid,attachments:()=>attachmentDraft,renderAttachments:renderAttachmentDraft,notice});
-window.initZenQA({$, $$,uid,copy,make,notice,storeFiles,readFile,asDataURL,dataBlob,animateCardLayout,topics});
+const qaCommands=window.initZenQA({$, $$,uid,copy,make,notice,storeFiles,readFile,asDataURL,dataBlob,animateCardLayout,topics});
+window.initZenToolbar({qa:qaCommands,drawers:{undo,redo,canUndo:()=>!!history.length,canRedo:()=>!!redoHistory.length,history:()=>{renderCompleted();$('#completed-dialog').showModal()},tags:$('#task-tags-manage').onclick}});
+window.initZenInputSize();
 })();
 </script>
 </body>

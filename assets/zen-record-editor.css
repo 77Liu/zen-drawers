@@ -1,0 +1,79 @@
+#zen-record-dialog{width:820px;max-width:calc(100vw - 40px);height:min(830px,92dvh);max-height:92dvh;padding:0;border-radius:12px;overflow:hidden;background:var(--white);color:var(--text)}
+.zen-record-shell{display:flex;flex-direction:column;height:100%;min-height:0}
+.zen-record-chrome{display:flex;justify-content:space-between;align-items:center;flex:none;padding:12px 20px 3px 38px;color:var(--muted);font-size:11px;letter-spacing:1.4px}
+.zen-record-slash{padding:0 10px;opacity:.5}
+.zen-record-chrome>div{display:flex;gap:2px}
+#zen-record-dialog button{border:0;border-radius:5px;min-height:28px}
+.zen-record-chrome button{font-size:23px;line-height:1;width:32px;height:30px;padding:0;color:var(--muted)}
+.zen-record-scroll{overflow:auto;flex:1;min-height:0;overscroll-behavior:contain}
+.zen-record-document{padding:10px 44px 0}
+#zen-record-title{display:block;width:100%;padding:0;margin:0 0 6px;min-height:44px;border:0;border-radius:2px;background:transparent;resize:none;overflow:hidden;color:var(--text);font:600 calc(29px * var(--font-scale,1))/1.45 var(--serif);letter-spacing:.3px}
+#zen-record-title:focus{outline:0;box-shadow:0 1px var(--line)}
+.zen-record-heading{position:sticky;top:4px;z-index:6;display:flex;justify-content:space-between;gap:12px;align-items:center;height:32px;padding:0;border:0;pointer-events:none}
+.zen-record-mode{pointer-events:auto;box-shadow:0 2px 8px #0000000c;display:flex;gap:2px;background:var(--panel);border-radius:6px;padding:2px}
+.zen-record-mode button{padding:2px 10px;font-size:11px;min-height:24px!important;color:var(--muted);line-height:1.5}
+.zen-record-mode button[aria-pressed=true]{background:var(--white);color:var(--text);box-shadow:0 1px 3px #00000010}
+#zen-record-dialog .EasyMDEContainer{padding-top:2px;min-height:300px}
+#zen-record-dialog .CodeMirror{border:0;background:transparent;color:var(--text);padding:0;border-radius:0;font:calc(15px * var(--font-scale,1))/1.9 var(--ui-font,-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif);height:auto;min-height:280px}
+#zen-record-dialog[data-mode=source] .CodeMirror{font:calc(14px * var(--font-scale,1))/1.9 ui-monospace,SFMono-Regular,Menlo,monospace}
+#zen-record-dialog .CodeMirror-scroll{min-height:280px;max-height:none;overflow:visible!important}
+#zen-record-dialog .CodeMirror-lines{padding:0 0 20px}
+#zen-record-dialog .CodeMirror pre.CodeMirror-line,#zen-record-dialog .CodeMirror pre.CodeMirror-line-like{padding:0}
+#zen-record-dialog .CodeMirror-cursor{border-left-color:var(--green)}
+#zen-record-dialog .CodeMirror-selected{background:var(--soft)}
+#zen-record-dialog .CodeMirror-placeholder{color:var(--muted)}
+#zen-record-dialog .cm-header{color:var(--text)}
+#zen-record-dialog .cm-link{color:var(--green)}
+#zen-record-dialog .cm-url{color:var(--muted)}
+.zen-rendered-block{display:inline-block;vertical-align:top;width:100%;white-space:normal;cursor:text;font:calc(15px * var(--font-scale,1))/1.9 var(--ui-font,-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif);overflow-wrap:anywhere}
+#zen-record-dialog .zen-rendered-block>*:first-child{margin-top:0}
+#zen-record-dialog .zen-rendered-block>*:last-child{margin-bottom:0}
+#zen-record-dialog .zen-rendered-block p{margin:0}
+#zen-record-dialog .zen-rendered-block h1,#zen-record-dialog .zen-rendered-block h2,#zen-record-dialog .zen-rendered-block h3{font-family:inherit;font-size:1.2em;line-height:1.65;font-weight:600;margin:0}
+#zen-record-dialog .zen-rendered-block ul,#zen-record-dialog .zen-rendered-block ol{margin:0;padding-left:24px}
+#zen-record-dialog .zen-rendered-block blockquote{margin:0;border-left:2px solid var(--green);padding:1px 0 1px 15px;color:var(--muted)}
+#zen-record-dialog .zen-rendered-block img{max-width:100%;max-height:400px;object-fit:contain;margin:0}
+#zen-record-dialog .zen-rendered-block pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#zen-record-dialog .zen-rendered-block table{max-width:100%;table-layout:fixed;overflow-wrap:anywhere}
+.zen-record-count-row{display:flex;justify-content:flex-end;padding:8px 0 16px;color:var(--muted);font-size:11px}
+.zen-record-tools{pointer-events:auto;display:flex;align-items:center;gap:2px;padding:2px;background:var(--white);border-radius:6px;box-shadow:0 2px 8px #0000000c}
+#zen-record-dialog .zen-record-tools button{display:grid;place-items:center;width:28px;height:28px;min-height:28px;padding:3px;color:var(--muted);background:transparent;font:16px/1 -apple-system,BlinkMacSystemFont,sans-serif}
+#zen-record-dialog .zen-record-tools button:hover,#zen-record-dialog .zen-record-tools button:focus-visible{background:var(--soft);color:var(--text)}
+.zen-record-tools svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.zen-record-properties{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 34px;border-top:1px solid var(--line);flex:none;font-size:12px}
+.zen-record-properties button{padding:2px 8px;font-size:12px}
+.zen-record-property-divider{border-left:1px solid var(--line);height:13px;margin:0 4px}
+#zen-record-tag-summary{display:contents}
+#zen-record-tag-summary button{background:var(--soft);color:var(--green)}
+#zen-record-tags-button{color:var(--muted)}
+#zen-record-properties-panel{position:fixed;inset:auto;margin:0;z-index:20;display:flex;flex-direction:column;gap:1px;width:158px;max-width:calc(100vw - 16px);max-height:min(320px,80vh);overflow:auto;padding:5px;background:rgba(246,246,246,.97);color:#1d1d1f;border:1px solid rgba(0,0,0,.15);border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.23),0 1px 3px rgba(0,0,0,.12);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);font:13px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+#zen-record-dialog #zen-record-properties-panel button{display:flex;align-items:center;gap:5px;text-align:left;padding:4px 7px;width:100%;min-height:26px;border-radius:4px;background:transparent;color:inherit;font:inherit}
+#zen-record-properties-panel button::before{content:"";flex:0 0 14px;text-align:center;font-size:12px}
+#zen-record-properties-panel button[aria-pressed=true]::before{content:"✓"}
+#zen-record-dialog #zen-record-properties-panel button:hover,#zen-record-dialog #zen-record-properties-panel button:focus-visible{background:#007aff;color:white;outline:none}
+body.dark #zen-record-properties-panel{background:rgba(48,48,50,.97);color:#f5f5f7;border-color:rgba(255,255,255,.18)}
+.zen-record-foot{display:flex;align-items:center;gap:12px;flex:none;padding:12px 34px;border-top:1px solid var(--line);min-height:59px}
+#zen-record-status{font-size:11px;color:var(--muted);margin-right:auto;overflow-wrap:anywhere}
+#zen-record-status.error{color:#ad6655}
+#zen-record-complete{padding:6px 16px;font-size:13px;white-space:nowrap}
+#zen-record-complete.is-done{background:var(--soft);color:var(--green)}
+#zen-record-retry{font-size:12px;white-space:nowrap}
+.zen-record-menu{position:absolute;z-index:10;right:22px;top:44px;border:1px solid var(--line);border-radius:6px;background:var(--white);box-shadow:var(--shadow);padding:7px}
+.zen-record-menu button{font-size:12px;padding:7px 12px}
+.zen-record-menu button{display:block;width:100%;text-align:left}
+.zen-record-attachment{display:flex;gap:12px;align-items:center;background:var(--panel);border-radius:5px;padding:5px 10px;margin-bottom:8px;font-size:12px}
+.zen-record-attachment a{flex:1;min-width:0;overflow-wrap:anywhere;color:var(--green)}
+#zen-record-attachments:not(:empty){padding-bottom:15px}
+@media(max-width:600px){#zen-record-dialog{max-width:calc(100vw - 16px);height:94dvh;max-height:94dvh}.zen-record-document{padding:15px 24px 0}.zen-record-chrome{padding-left:22px}#zen-record-title{font-size:25px}.zen-record-properties,.zen-record-foot{padding-left:18px;padding-right:18px}}
+
+@media(max-width:440px){.zen-record-document{padding-left:18px;padding-right:18px}.zen-record-heading{gap:4px}.zen-record-tools{gap:0;padding:1px}#zen-record-dialog .zen-record-tools button{width:22px;height:26px;min-height:26px;font-size:14px}.zen-record-tools svg{width:15px;height:15px}.zen-record-mode{gap:0;padding:2px}.zen-record-mode button{font-size:10px;padding:2px 4px;white-space:nowrap}}
+
+#zen-record-dialog .zen-md-strong{font-weight:700}
+#zen-record-dialog .zen-md-em{font-style:italic}
+#zen-record-dialog .zen-md-del{text-decoration:line-through}
+#zen-record-dialog .zen-md-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--panel);border-radius:3px}
+#zen-record-dialog .zen-md-link{color:var(--green);text-decoration:underline}
+#zen-record-dialog .zen-md-h1,#zen-record-dialog .zen-md-h2,#zen-record-dialog .zen-md-h3{font-size:1.2em;font-weight:600}
+#zen-record-dialog .zen-md-h4,#zen-record-dialog .zen-md-h5,#zen-record-dialog .zen-md-h6{font-weight:600}
+#zen-record-dialog .zen-md-prefix,#zen-record-dialog .zen-md-quote{color:var(--muted)}
+#zen-record-dialog .zen-rendered-image img{max-width:100%;max-height:400px;object-fit:contain;vertical-align:middle}
