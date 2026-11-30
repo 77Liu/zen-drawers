@@ -8,7 +8,7 @@
   "feature_branch": "feat/zen-source-consolidation-20261130",
   "starting_commit": "a48118e525ba3e3428ce22896a70ff9a21e9f3a9",
   "phase": "local-install-verified",
-  "remote_protection": "not configured on GitHub; repository Settings sign-in pending",
+  "remote_protection": "none; GitHub branch protection and rulesets are disabled by owner decision",
   "installed_release": {
     "version": "3.0.19",
     "channel": "local-macOS",
@@ -33,5 +33,6 @@
     "hub_results_routing": "offline Swift and live login shell in isolated WebKit",
     "owner_zen_page_and_view": "verified with existing TLS identity",
     "independent_review": "passed"
-  }
+  },
+  "direct_commit_push": "allowed on all branches"
 }
