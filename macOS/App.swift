@@ -88,12 +88,12 @@ final class ZenApplication: NSObject, NSApplicationDelegate, NSWindowDelegate, W
     func applicationShouldHandleReopen(_ sender:NSApplication,hasVisibleWindows:Bool)->Bool {window?.makeKeyAndOrderFront(nil);return true}
     func applicationWillTerminate(_ notification:Notification){if let frame=window?.contentLayoutRect,let data=try? JSONSerialization.data(withJSONObject:["width":frame.width,"height":frame.height]){try? data.write(to:dataRoot.appendingPathComponent("window.json"),options:.atomic)};try? store?.backup()}
     func webView(_ webView:WKWebView,decidePolicyFor navigationAction:WKNavigationAction,decisionHandler:@escaping(WKNavigationActionPolicy)->Void){
-        if navigationAction.request.url == HubResultsWindow.home { openHubResults();decisionHandler(.cancel);return }
+        if HubResultsRoute.isEntry(navigationAction.request.url) { openHubResults();decisionHandler(.cancel);return }
         if navigationAction.shouldPerformDownload {decisionHandler(.download);return}
         if let url=navigationAction.request.url,let host=url.host,host != "127.0.0.1",["http","https"].contains(url.scheme ?? "") {NSWorkspace.shared.open(url);decisionHandler(.cancel);return}
         decisionHandler(.allow)
     }
-    func webView(_ webView:WKWebView,createWebViewWith configuration:WKWebViewConfiguration,for navigationAction:WKNavigationAction,windowFeatures:WKWindowFeatures)->WKWebView? {if navigationAction.request.url == HubResultsWindow.home { openHubResults();return nil };if let url=navigationAction.request.url,["http","https"].contains(url.scheme ?? ""){NSWorkspace.shared.open(url)};return nil}
+    func webView(_ webView:WKWebView,createWebViewWith configuration:WKWebViewConfiguration,for navigationAction:WKNavigationAction,windowFeatures:WKWindowFeatures)->WKWebView? {if HubResultsRoute.isEntry(navigationAction.request.url) { openHubResults();return nil };if let url=navigationAction.request.url,["http","https"].contains(url.scheme ?? ""){NSWorkspace.shared.open(url)};return nil}
     func webView(_ webView:WKWebView,runOpenPanelWith parameters:WKOpenPanelParameters,initiatedByFrame frame:WKFrameInfo,completionHandler:@escaping([URL]?)->Void){let panel=NSOpenPanel();panel.canChooseFiles=true;panel.canChooseDirectories=false;panel.allowsMultipleSelection=parameters.allowsMultipleSelection;panel.beginSheetModal(for:window){result in completionHandler(result == .OK ? panel.urls:nil)}}
     func webView(_ webView:WKWebView,navigationAction:WKNavigationAction,didBecome download:WKDownload){download.delegate=self;downloads.append(download)}
     func webView(_ webView:WKWebView,navigationResponse:WKNavigationResponse,didBecome download:WKDownload){download.delegate=self;downloads.append(download)}
@@ -102,11 +102,38 @@ final class ZenApplication: NSObject, NSApplicationDelegate, NSWindowDelegate, W
     func download(_ download:WKDownload,didFailWithError error:Error,resumeData:Data?){downloads.removeAll{$0 === download}}
 }
 
+enum HubResultsRoute {
+    private static let host = "77liu.top"
+    private static let path = "/console/api/zen/"
+    static let home = URL(string: "https://" + host + path)!
+    private static let legacyHome = URL(string: "https://" + host + "/personal-hub/zen/")!
+
+    static func isEntry(_ url: URL?) -> Bool {
+        url == home || url == legacyHome
+    }
+
+    static func allowsNavigation(_ url: URL?) -> Bool {
+        guard let url, let parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return false }
+        return parts.scheme == "https" && parts.host == host &&
+            (parts.port == nil || parts.port == 443) && parts.user == nil &&
+            parts.password == nil && parts.percentEncodedPath == path
+    }
+
+    // Zen uses same-origin relative assets and APIs. The login form posts to the
+    // one Console session endpoint, then reloads Zen.
+    static let contentRules = #"""
+    [
+      {"trigger":{"url-filter":".*"},"action":{"type":"block"}},
+      {"trigger":{"url-filter":"^https://77liu\\.top(:443)?/console/api/zen/","url-filter-is-case-sensitive":true},"action":{"type":"ignore-previous-rules"}},
+      {"trigger":{"url-filter":"^https://77liu\\.top(:443)?/console/api/login$","url-filter-is-case-sensitive":true},"action":{"type":"ignore-previous-rules"}}
+    ]
+    """#
+}
+
 /// A dedicated, ephemeral WebKit view. It shares no storage or message handlers
 /// with the local notebook, and subrequests are restricted to the Hub.
 @MainActor
 private final class HubResultsWindow: NSObject, WKNavigationDelegate {
-    static let home = URL(string: "https://77liu.top/personal-hub/zen/")!
     private let window: NSWindow
     private let view: WKWebView
     private let status = NSTextField(labelWithString: "正在连接个人中枢…")
@@ -137,8 +164,9 @@ private final class HubResultsWindow: NSObject, WKNavigationDelegate {
         row.widthAnchor.constraint(equalTo: container.widthAnchor).isActive = true
         view.widthAnchor.constraint(equalTo: container.widthAnchor).isActive = true
         // Compile before issuing the first request, including embedded resources.
-        let rules = #"[{"trigger":{"url-filter":".*"},"action":{"type":"block"}},{"trigger":{"url-filter":"^https://77liu\\.top/personal-hub/"},"action":{"type":"ignore-previous-rules"}}]"#
-        WKContentRuleListStore.default().compileContentRuleList(forIdentifier: "zen-hub-origin-v1", encodedContentRuleList: rules) { [weak self] list, _ in
+        WKContentRuleListStore.default().compileContentRuleList(
+            forIdentifier: "zen-hub-origin-v2", encodedContentRuleList: HubResultsRoute.contentRules
+        ) { [weak self] list, _ in
             guard let self = self else { return }
             guard let list = list else { self.status.stringValue = "中枢连接规则载入失败，请重新启动 Zen。"; return }
             self.view.configuration.userContentController.add(list)
@@ -153,45 +181,18 @@ private final class HubResultsWindow: NSObject, WKNavigationDelegate {
     }
 
     @objc private func openInBrowser() {
-        NSWorkspace.shared.open(Self.home)
+        NSWorkspace.shared.open(HubResultsRoute.home)
     }
 
     @objc private func load() {
         guard rulesReady else { return }
         status.stringValue = "正在连接个人中枢…"
-        view.load(URLRequest(url: Self.home, cachePolicy: .reloadIgnoringLocalCacheData))
+        view.load(URLRequest(url: HubResultsRoute.home, cachePolicy: .reloadIgnoringLocalCacheData))
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
-        let url = navigationAction.request.url
-        let allowed = url?.scheme == "https" && url?.host == Self.home.host &&
-            (url?.port == nil || url?.port == 443) && url?.user == nil && url?.password == nil &&
-            url?.path.hasPrefix("/personal-hub/") == true
-        decisionHandler(allowed ? .allow : .cancel)
-    }
-
-    func webView(_ webView: WKWebView, didReceive challenge: URLAuthenticationChallenge,
-                 completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
-        let space = challenge.protectionSpace
-        guard space.authenticationMethod == NSURLAuthenticationMethodHTTPBasic else {
-            completionHandler(.performDefaultHandling, nil)
-            return
-        }
-        guard space.protocol == "https", space.host == Self.home.host, space.port == 443,
-              space.realm == "Personal Hub", challenge.previousFailureCount == 0 else {
-            completionHandler(.cancelAuthenticationChallenge, nil)
-            return
-        }
-        let passwordFile = FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Library/Application Support/PersonalAgentHub/credentials/material-web-password")
-        guard let password = try? String(contentsOf: passwordFile, encoding: .utf8)
-                .trimmingCharacters(in: .whitespacesAndNewlines), !password.isEmpty else {
-            status.stringValue = "请在浏览器中使用个人中枢账户登录。"
-            completionHandler(.cancelAuthenticationChallenge, nil)
-            return
-        }
-        completionHandler(.useCredential, URLCredential(user: "personal", password: password, persistence: .none))
+        decisionHandler(HubResultsRoute.allowsNavigation(navigationAction.request.url) ? .allow : .cancel)
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse,
@@ -216,6 +217,7 @@ private final class HubResultsWindow: NSObject, WKNavigationDelegate {
     }
 }
 
+#if !ZEN_HUB_ROUTING_TEST
 @main
 struct ZenMain {
 static func main() {
@@ -227,3 +229,4 @@ if serveOnly {
 
 }
 }
+#endif
